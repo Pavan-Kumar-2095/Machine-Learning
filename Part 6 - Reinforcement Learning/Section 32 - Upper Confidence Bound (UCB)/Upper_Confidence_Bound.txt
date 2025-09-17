@@ -1,0 +1,74 @@
+Example Setup:
+We have 10 ads (d = 10), and we want to show one ad 10,000 times (N = 10000).
+Each ad has an unknown reward, and we want to maximize the total reward by choosing the best-performing ads.
+Initially, no ad has been selected, and no rewards have been received, so:
+numbers_of_selections = [0, 0, 0, ..., 0] (no ads have been selected yet)
+sums_of_rewards = [0, 0, 0, ..., 0] (no rewards accumulated yet)
+total_reward = 0 (total reward is zero at the start)
+The Algorithm:
+This is an example of the Upper Confidence Bound (UCB) algorithm, which is used to decide which ad to show. It balances exploring new ads and exploiting ads that seem to be performing well.
+
+How the Algorithm Works:
+Start the loop for N = 10,000 rounds, representing 10,000 times we show an ad.
+
+For each round, the algorithm will:
+
+Try to pick the ad that has the highest upper confidence bound. The UCB for each ad is calculated using:
+Average reward: The average reward from that ad so far.
+Uncertainty (delta_i): A measure of how uncertain we are about this ad’s true performance. This goes down as the ad is shown more times.
+In each round:
+
+If an ad has been selected before, the algorithm calculates the upper bound for that ad, which is the sum of:
+
+Average reward: How good the ad has been in the past.
+Delta: The uncertainty about how good the ad is, which is higher if the ad hasn’t been shown much.
+If an ad hasn’t been selected at all, its upper bound is set to a very high value (1e400), so it gets selected at least once.
+
+Select the ad with the highest upper bound (which means the algorithm thinks it's either performing the best or is worth trying out to see if it’s better than others).
+
+Update the results:
+
+Track the ad chosen in each round (ads_selected.append(ad)).
+Update the number of times each ad has been selected (numbers_of_selections[ad]).
+Add the reward for the chosen ad to the total reward (sums_of_rewards[ad]).
+Update the total reward across all ads (total_reward).
+Example Breakdown of a Few Iterations:
+Let’s assume we have only 5 ads for simplicity (d = 5), and let’s go through a few rounds.
+
+Round 1:
+Initially, all ads have not been selected (numbers_of_selections = [0, 0, 0, 0, 0]).
+The algorithm calculates the upper bound for each ad. Since all ads have been selected 0 times, the upper bound for all ads is set to a very large value (1e400).
+Ad 1 is selected randomly (let’s say it has the highest upper bound).
+Now, we have:
+
+ads_selected = [1]
+numbers_of_selections = [1, 0, 0, 0, 0] (Ad 1 was selected once)
+sums_of_rewards = [reward_from_ad1, 0, 0, 0, 0] (Ad 1's reward is recorded)
+total_reward = reward_from_ad1
+Round 2:
+Now, Ad 1 has been selected once, so its average reward can be calculated.
+For other ads (e.g., Ad 2, Ad 3), the upper bound will still be very high because they have not been selected yet, so they will still get a high uncertainty value.
+If Ad 1 still has the highest upper bound (based on its average reward and uncertainty), it will be selected again.
+The results update again:
+
+ads_selected = [1, 1] (Ad 1 selected again)
+numbers_of_selections = [2, 0, 0, 0, 0]
+sums_of_rewards = [reward_from_ad1 + reward_from_ad1_2, 0, 0, 0, 0]
+total_reward += reward_from_ad1_2
+Round 3:
+Now, after several selections, Ad 1’s average reward might be higher than others, but the other ads will start to get picked because their uncertainty value (delta_i) is large.
+The algorithm will start to explore more ads, especially those that haven't been selected much yet.
+If, in round 3, Ad 2 has a high uncertainty and a decent reward, it might be selected. The upper bound for Ad 2 will now include its average reward and uncertainty.
+
+Key Calculations:
+For an ad that has been selected k times:
+
+average_reward = sum_of_rewards / number_of_selections
+delta_i = sqrt(3/2 * log(n + 1) / number_of_selections[i])
+upper_bound = average_reward + delta_i
+In rounds where an ad has been selected a lot, delta_i becomes small, and its upper bound only depends on the average reward. In rounds when an ad hasn't been selected much, delta_i becomes large, encouraging the algorithm to explore that ad.
+
+Summary:
+The algorithm is using the Upper Confidence Bound to decide which ad to show at each step, balancing exploration of new ads and exploiting ads that have already performed well.
+The goal is to maximize the total reward across all 10,000 rounds.
+Would you like to go deeper into the math, or is this explanation enough?
